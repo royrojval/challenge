@@ -5,7 +5,7 @@ using Chat.Shared;
 using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
 
-namespace Chat.Web.Services;
+namespace Chat.RabbitMq.Adapter.Publisher;
 
 internal class RabbitMqPublisher : IRabbitMqPublisher
 {

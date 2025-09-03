@@ -1,5 +1,5 @@
 ﻿using Chat.Core.Application.Ports;
-using Chat.Web.Services;
+using Chat.RabbitMq.Adapter.Publisher;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Chat.RabbitMq.Adapter.Extensions;

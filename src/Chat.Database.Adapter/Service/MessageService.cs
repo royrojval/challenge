@@ -1,10 +1,11 @@
-﻿using Chat.Adapters.Context;
+﻿using Chat.Core.Application.Ports;
 using Chat.Core.Domain;
+using Chat.Database.Adapter.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Chat.Adapters.Services;
+namespace Chat.Database.Adapter.Service;
 
-public class MessageService
+public class MessageService: IMessageService
 {
     private readonly AppDbContext _db;
     public MessageService(AppDbContext db) => _db = db;

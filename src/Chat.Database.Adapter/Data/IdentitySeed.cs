@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace Chat.Web.Data;
+namespace Chat.Database.Adapter.Data;
 
 public static class IdentitySeed
 {

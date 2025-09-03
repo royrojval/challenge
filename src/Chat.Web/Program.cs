@@ -1,10 +1,9 @@
-using Chat.Adapters.Context;
-using Chat.Adapters.Services;
 using Chat.Core.Application.Ports;
+using Chat.Database.Adapter.Data;
+using Chat.Database.Adapter.Extensions;
+using Chat.RabbitMq.Adapter.Consumer;
 using Chat.RabbitMq.Adapter.Extensions;
-using Chat.Web.Data;
 using Chat.Web.Hubs;
-using Chat.Web.Services;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -12,16 +11,16 @@ using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddSignalR();
 builder.Services.AddControllers();
-builder.Services.AddScoped<MessageService>();
 builder.Services.AddRabbitMqPublisher();
 builder.Services.AddHostedService<RabbitMqConsumer>();
 
@@ -57,7 +56,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapHub<ChatHub>("/chatHub");
 
-app.MapGet("/api/messages", async (MessageService svc) => Results.Ok(await svc.GetLast50Async()))
+app.MapGet("/api/messages", async (IMessageService svc) => Results.Ok(await svc.GetLast50Async()))
    .RequireAuthorization();
 
 app.Run();

@@ -1,5 +1,5 @@
 
-using Chat.Adapters.Services;
+using Chat.Core.Application.Ports;
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 
@@ -9,10 +9,10 @@ public record SendChatMessageCommand(string Author, string Text) : IRequest;
 
 public class SendChatMessageHandler : IRequestHandler<SendChatMessageCommand>
 {
-    private readonly MessageService _messages;
+    private readonly IMessageService _messages;
     private readonly IHubContext<Hubs.ChatHub> _hub;
 
-    public SendChatMessageHandler(MessageService messages, IHubContext<Hubs.ChatHub> hub)
+    public SendChatMessageHandler(IMessageService messages, IHubContext<Hubs.ChatHub> hub)
     {
         _messages = messages; _hub = hub;
     }

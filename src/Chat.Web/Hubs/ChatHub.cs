@@ -1,4 +1,3 @@
-using Chat.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using MediatR;

@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Chat.Web.Hubs;
-using Chat.Adapters.Services;
+using Chat.Core.Application.Ports;
 
-namespace Chat.Web.Services;
+namespace Chat.RabbitMq.Adapter.Consumer;
 
 public class RabbitMqConsumer : BackgroundService
 {
@@ -34,7 +34,7 @@ public class RabbitMqConsumer : BackgroundService
             var json = Encoding.UTF8.GetString(ea.Body.ToArray());
             var post = JsonSerializer.Deserialize<ChatPost>(json)!;
             using var scope = _sp.CreateScope();
-            var msgSvc = scope.ServiceProvider.GetRequiredService<MessageService>();
+            var msgSvc = scope.ServiceProvider.GetRequiredService<IMessageService>();
             await msgSvc.AddAsync(post.AuthorDisplay, post.Text, post.TimestampUtc);
             await _hub.Clients.All.SendAsync("ReceiveMessage", post.AuthorDisplay, post.Text, post.TimestampUtc);
             _channel.BasicAck(ea.DeliveryTag, multiple: false);

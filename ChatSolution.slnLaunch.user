@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\Chat.Web\\Chat.Web.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Chat.Bot\\Chat.Bot.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

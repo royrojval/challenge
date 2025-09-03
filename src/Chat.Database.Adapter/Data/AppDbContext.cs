@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Chat.Core.Domain;
 
 
-namespace Chat.Adapters.Context;
+namespace Chat.Database.Adapter.Data;
 
 public class AppDbContext : IdentityDbContext<IdentityUser>
 {
