@@ -6,6 +6,9 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Chat.Web.Hubs;
 using Chat.Core.Application.Ports;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Chat.RabbitMq.Adapter.Consumer;
 

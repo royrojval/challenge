@@ -1,10 +1,9 @@
 using MediatR;
 using Chat.Shared;
 using Chat.Core.Application.Ports;
+using Chat.Core.Application.Commands;
 
-namespace Chat.Web.CQRS;
-
-public record RequestStockCommand(string StockCode, string RequestedBy) : IRequest;
+namespace Chat.Web.Handlers;
 
 public class RequestStockHandler : IRequestHandler<RequestStockCommand>
 {

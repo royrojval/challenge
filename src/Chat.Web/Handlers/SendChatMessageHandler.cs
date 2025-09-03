@@ -1,18 +1,17 @@
-
+using Chat.Core.Application.Commands;
 using Chat.Core.Application.Ports;
+using Chat.Web.Hubs;
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Chat.Web.CQRS;
-
-public record SendChatMessageCommand(string Author, string Text) : IRequest;
+namespace Chat.Web.Handlers;
 
 public class SendChatMessageHandler : IRequestHandler<SendChatMessageCommand>
 {
     private readonly IMessageService _messages;
-    private readonly IHubContext<Hubs.ChatHub> _hub;
+    private readonly IHubContext<ChatHub> _hub;
 
-    public SendChatMessageHandler(IMessageService messages, IHubContext<Hubs.ChatHub> hub)
+    public SendChatMessageHandler(IMessageService messages, IHubContext<ChatHub> hub)
     {
         _messages = messages; _hub = hub;
     }

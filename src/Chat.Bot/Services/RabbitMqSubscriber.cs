@@ -11,24 +11,24 @@ namespace Chat.Bot.Services;
 
 public class RabbitMqSubscriber : BackgroundService
 {
-    private readonly IConnection _conn;
-    private readonly IModel _ch;
+    private readonly IConnection _connection;
+    private readonly IModel _channel;
 
-    public RabbitMqSubscriber(IConfiguration cfg, IServiceProvider sp)
+    public RabbitMqSubscriber(IConfiguration configuration, IServiceProvider serviceProvider)
     {
         var factory = new ConnectionFactory { Uri = new Uri("amqp://guest:guest@localhost:5672/"), DispatchConsumersAsync = true };
-        _conn = factory.CreateConnection();
-        _ch = _conn.CreateModel();
-        _ch.QueueDeclare(ChatQueuesConstants.StockRequests, durable: true, exclusive: false, autoDelete: false);
-        _ch.QueueDeclare(ChatQueuesConstants.ChatMessages, durable: true, exclusive: false, autoDelete: false);
-        _sp = sp;
+        _connection = factory.CreateConnection();
+        _channel = _connection.CreateModel();
+        _channel.QueueDeclare(ChatQueuesConstants.StockRequests, durable: true, exclusive: false, autoDelete: false);
+        _channel.QueueDeclare(ChatQueuesConstants.ChatMessages, durable: true, exclusive: false, autoDelete: false);
+        _sp = serviceProvider;
     }
 
     private readonly IServiceProvider _sp;
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var consumer = new AsyncEventingBasicConsumer(_ch);
+        var consumer = new AsyncEventingBasicConsumer(_channel);
         consumer.Received += async (_, ea) =>
         {
             var json = Encoding.UTF8.GetString(ea.Body.ToArray());
@@ -39,9 +39,8 @@ public class RabbitMqSubscriber : BackgroundService
             {
                 using var scope = _sp.CreateScope();
                 var client = scope.ServiceProvider.GetRequiredService<StooqClient>();
-                var parser = scope.ServiceProvider.GetRequiredService<StockCsvParser>();
                 var csv = await client.GetCsvAsync(req.StockCode, stoppingToken);
-                var close = parser.ParseClose(csv);
+                var close = StockCsvParser.ParseClose(csv);
                 text = close.HasValue ?
                     $"{req.StockCode.ToUpperInvariant()} quote is ${close.Value:F2} per share" :
                     $"Could not retrieve quote for {req.StockCode}";
@@ -53,13 +52,13 @@ public class RabbitMqSubscriber : BackgroundService
 
             var post = new ChatPost("StockBot", text, DateTimeOffset.UtcNow);
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(post));
-            var props = _ch.CreateBasicProperties(); props.DeliveryMode = 2;
-            _ch.BasicPublish(string.Empty, ChatQueuesConstants.ChatMessages, props, body);
-            _ch.BasicAck(ea.DeliveryTag, multiple: false);
+            var props = _channel.CreateBasicProperties(); props.DeliveryMode = 2;
+            _channel.BasicPublish(string.Empty, ChatQueuesConstants.ChatMessages, props, body);
+            _channel.BasicAck(ea.DeliveryTag, multiple: false);
         };
-        _ch.BasicConsume(ChatQueuesConstants.StockRequests, autoAck: false, consumer);
+        _channel.BasicConsume(ChatQueuesConstants.StockRequests, autoAck: false, consumer);
         return Task.CompletedTask;
     }
 
-    public override void Dispose() { _ch?.Dispose(); _conn?.Dispose(); base.Dispose(); }
+    public override void Dispose() { _channel?.Dispose(); _connection?.Dispose(); base.Dispose(); }
 }

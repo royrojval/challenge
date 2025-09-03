@@ -3,7 +3,7 @@ namespace Chat.Bot.Services;
 public class StockCsvParser
 {
     // Stooq CSV header: Symbol,Date,Time,Open,High,Low,Close,Volume
-    public decimal? ParseClose(string csv)
+    public static decimal? ParseClose(string csv)
     {
         using var reader = new StringReader(csv);
         var header = reader.ReadLine();

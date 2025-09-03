@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using MediatR;
-using Chat.Web.CQRS;
+using Chat.Core.Application.Commands;
 
 namespace Chat.Web.Hubs;
 

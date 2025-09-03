@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Chat.Database.Adapter.Service;
 
-public class MessageService: IMessageService
+internal class MessageService: IMessageService
 {
     private readonly AppDbContext _db;
     public MessageService(AppDbContext db) => _db = db;
